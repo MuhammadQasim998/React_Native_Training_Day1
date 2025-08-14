@@ -1,75 +1,142 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import ProfileList from '../../components/ProfileList';
+import SearchBar from '../../components/SearchBar';
+import { ThemedView } from '../../components/ThemedView';
+import { Profile } from '../../types/profile';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+
+const sampleProfiles: Profile[] = [
+  {
+    id: '1',
+    avatar: 'https://i.pravatar.cc/300?img=1',
+    name: 'John Doe',
+    title: 'Senior Software Engineer',
+    email: 'john.doe@techcompany.com',
+    phone: '(555) 123-4567',
+    bio: 'Passionate about building scalable applications and solving complex problems. Over 8 years of experience in React Native, TypeScript, and cloud architecture.',
+    socialMedia: [
+      { platform: 'twitter', url: 'https://twitter.com/johndoe' },
+      { platform: 'linkedin', url: 'https://linkedin.com/in/johndoe' },
+      { platform: 'github', url: 'https://github.com/johndoe' },
+    ],
+  },
+  {
+    id: '2',
+    avatar: 'https://i.pravatar.cc/300?img=2',
+    name: 'Jane Smith',
+    title: 'Senior UX Designer',
+    email: 'jane.smith@designstudio.com',
+    phone: '(555) 987-6543',
+    bio: 'Award-winning designer with a passion for creating intuitive and beautiful mobile experiences. Specialized in user research and interaction design.',
+    socialMedia: [
+      { platform: 'twitter', url: 'https://twitter.com/janesmith' },
+      { platform: 'linkedin', url: 'https://linkedin.com/in/janesmith' },
+      { platform: 'instagram', url: 'https://instagram.com/janesmith' },
+    ],
+  },
+  {
+    id: '3',
+    avatar: 'https://i.pravatar.cc/300?img=3',
+    name: 'Alex Johnson',
+    title: 'Product Manager',
+    email: 'alex.johnson@product.com',
+    phone: '(555) 456-7890',
+    bio: 'Strategic product leader with a track record of launching successful mobile applications. Focus on user-centric development and data-driven decision making.',
+    socialMedia: [
+      { platform: 'twitter', url: 'https://twitter.com/alexj' },
+      { platform: 'linkedin', url: 'https://linkedin.com/in/alexjohnson' },
+      { platform: 'github', url: 'https://github.com/alexj' },
+    ],
+  },
+];
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [profiles, setProfiles] = useState<Profile[]>(sampleProfiles);
+
+  const handleAddProfile = () => {
+    const newProfile: Profile = {
+      id: Date.now().toString(),
+      name: 'New Profile',
+      title: 'Role Title',
+      email: 'email@example.com',
+      phone: '(555) 000-0000',
+      bio: 'Add your bio here',
+      avatar: `https://i.pravatar.cc/300?img=${Math.floor(Math.random() * 70)}`,
+      socialMedia: [
+        { platform: 'twitter', url: 'https://twitter.com' },
+        { platform: 'linkedin', url: 'https://linkedin.com' },
+        { platform: 'github', url: 'https://github.com' },
+      ],
+    };
+    setProfiles(prev => [newProfile, ...prev]);
+  };
+
+  const handleRemoveProfile = (profileId: string) => {
+    setProfiles(prev => prev.filter(p => p.id !== profileId));
+  };
+
+  const handleProfilePress = (profile: Profile) => {
+
+    console.log('Selected profile:', profile.name);
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <ThemedView style={styles.container}>
+      <View style={styles.searchContainer}>
+        <View style={styles.headerRow}>
+          <View style={styles.searchBar}>
+            <SearchBar
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search profiles..."
+            />
+          </View>
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={handleAddProfile}
+          >
+            <Ionicons name="add-circle" size={32} color="#007AFF" />
+          </TouchableOpacity>
+        </View>
+      </View>
+      <View style={styles.listContainer}>
+        <ProfileList
+          profiles={profiles}
+          searchQuery={searchQuery}
+          onProfilePress={handleProfilePress}
+          onRemoveProfile={handleRemoveProfile}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      </View>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  searchContainer: {
+    paddingTop: 60,
+    paddingHorizontal: 8,
+    backgroundColor: '#fff',
+  },
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  searchBar: {
+    flex: 1,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  addButton: {
+    padding: 8,
+  },
+  listContainer: {
+    flex: 1,
+    backgroundColor: '#fff',
   },
 });
